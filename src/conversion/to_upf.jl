@@ -98,7 +98,9 @@ function UpfFile(file::Psp8File)
     nonlocal = UpfNonlocal(file)
     pswfc = UpfChi[]
     full_wfc = nothing
-    rhoatom = file.rgrid .^ 2 .* file.rhov  # Add r^2 prefactor
+    # The valence density is optional in PSP8 (extension_switch 1 or 3), but required in UPF.
+    rhoatom = isnothing(file.rhov) ? zeros(file.header.mmax) :
+                                     file.rgrid .^ 2 .* file.rhov  # Add r^2 prefactor
     tauatom = nothing
     spin_orb = nothing
     paw = nothing

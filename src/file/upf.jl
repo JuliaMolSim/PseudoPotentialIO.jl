@@ -543,8 +543,12 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
         "LDA" => Dict("X" => 1, "C" => 2),
         "GGA" => Dict("X" => 3, "C" => 4)
     )
+    # LibXC names missing from the QE tables, mapped to an equivalent one that is there.
+    # LDA_C_PZ_MOD only differs from LDA_C_PZ by two constants given to more digits.
+    aliases = Dict("LDA_C_PZ_MOD" => "LDA_C_PZ")
     qe_labels = ["nox", "noc", "nogx", "nogc"]
     for libxc_name in split(libxc_string)
+        libxc_name = get(aliases, libxc_name, libxc_name)
         family, x_or_c = split(libxc_name, '_')[1:2]
 
         family_lut = get(luts, family, nothing)
@@ -556,7 +560,9 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
         labels_idx = labels_indices[family][x_or_c]
 
         lut_idx = findfirst(entry -> entry["libxc"] == libxc_name, lut)
-        qe_labels[labels_idx] = isnothing(lut_idx) ? nothing : lut[lut_idx]["name"]
+        isnothing(lut_idx) && error("No QE equivalent for $(libxc_name) " *
+                                    "(converting \"$(libxc_string)\" to QE complete name).")
+        qe_labels[labels_idx] = lut[lut_idx]["name"]
     end
     # LibXC GGA functionals include LDA exchange and correlation: Slater exchange, Perdew-Wang correlation.
     # Lee-Yang-Parr functionals are an exception, but they don't have QE old equivalents in the lookup tables,
@@ -568,6 +574,5 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
     if qe_labels[4] != "nogc"
         qe_labels[2] = "pw"
     end
-    any(isnothing.(qe_labels)) && error("Could not convert $(libxc_string) to QE complete name.")
     return join(qe_labels, sep)
 end

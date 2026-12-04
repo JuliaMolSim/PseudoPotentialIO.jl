@@ -85,3 +85,46 @@ end
         end
     end
 end
+
+# Minimal PSP8 file in the layout of the BLPS local pseudopotentials
+# (https://github.com/EACcodes/local-pseudopotentials): local potential only, no projectors,
+# no model core charge (fchrg < 0), and no valence density (extension_switch = 0).
+function blps_like_psp8_string(pspxc::Integer; mmax::Integer=8)
+    io = IOBuffer()
+    println(io, "Synthetic BLPS-like Si")
+    println(io, "14.0000000000000        4.00000000000000      20070909    zatom,  zion,  pspd")
+    println(io, " 8    $pspxc   0   0           $mmax    0    pspcode,pspxc,lmax,lloc,mmax,r2well")
+    println(io, " 0   -1   0                       rchrg  fchrg   qchrg")
+    println(io, " 0    0   0   0   0   nproj")
+    println(io, " 0                    extension_switch")
+    println(io, " 0")
+    for i in 1:mmax
+        r = (i - 1) * 0.5
+        println(io, "$i  $r  $(-4 / sqrt(r^2 + 1))")
+    end
+    return String(take!(io))
+end
+
+@testset "PSP8 -> UPF conversion of BLPS-like local pseudopotentials" begin
+    mmax = 8
+    @testset "pspxc = $pspxc" for (pspxc, qe_functional) in ((2, "sla pz nogx nogc"),
+                                                            (11, "sla pw pbx pbc"))
+        psp8 = Psp8File(IOBuffer(blps_like_psp8_string(pspxc; mmax));
+                        identifier="blps_like.psp8")
+        @test isnothing(psp8.rhov)
+
+        upf = UpfFile(psp8)
+        @test upf.header.functional == qe_functional
+        @test length(upf.rhoatom) == mmax
+        @test all(iszero, upf.rhoatom)
+        @test isempty(upf.nonlocal.betas)
+        @test upf.header.number_of_proj == 0
+        @test !upf.header.core_correction
+
+        test_psp8_upf_agreement(psp8, upf)
+    end
+
+    @testset "Unsupported functional gives a clear error" begin
+        @test_throws ErrorException PseudoPotentialIO.libxc_to_qe_old("LDA_X LDA_C_XALPHA")
+    end
+end
