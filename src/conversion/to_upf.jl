@@ -99,7 +99,6 @@ function UpfFile(file::Psp8File)
     pswfc = UpfChi[]
     full_wfc = nothing
     # The valence density is optional in PSP8 (extension_switch 1 or 3), but required in UPF.
-    # Use zeros if it is missing, which DFTK interprets as "no valence density".
     rhoatom = isnothing(file.rhov) ? zeros(file.header.mmax) :
                                      file.rgrid .^ 2 .* file.rhov  # Add r^2 prefactor
     tauatom = nothing
