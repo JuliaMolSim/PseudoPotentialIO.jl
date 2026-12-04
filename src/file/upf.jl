@@ -543,9 +543,8 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
         "LDA" => Dict("X" => 1, "C" => 2),
         "GGA" => Dict("X" => 3, "C" => 4)
     )
-    # LibXC functionals without an own entry in the QE lookup tables, mapped to the closest
-    # one that has one. LDA_C_PZ_MOD (ABINIT ixc=2) is Perdew-Zunger with two parameters
-    # given to more digits for continuity at rs=1; QE's "pz" is the original Perdew-Zunger.
+    # LibXC names missing from the QE tables, mapped to an equivalent one that is there.
+    # LDA_C_PZ_MOD only differs from LDA_C_PZ by two constants given to more digits.
     aliases = Dict("LDA_C_PZ_MOD" => "LDA_C_PZ")
     qe_labels = ["nox", "noc", "nogx", "nogc"]
     for libxc_name in split(libxc_string)
