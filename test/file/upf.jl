@@ -105,4 +105,9 @@
             end
         end
     end
+
+    @testset "libxc_to_qe_libxc meta-GGA" begin
+        @test PseudoPotentialIO.libxc_to_qe_libxc("MGGA_X_R2SCAN MGGA_C_R2SCAN") ==
+              "XC-000I-000I-000I-000I-497L-498L"
+    end
 end

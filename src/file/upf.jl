@@ -516,7 +516,7 @@ function libxc_to_qe_libxc(libxc_string::AbstractString)::String
             else
                 error("Unsupported LibXC functional $(libxc_string)")
             end
-        elseif subsrting_parts[1] == "MGGA"
+        elseif substring_parts[1] == "MGGA"
             if substring_parts[2] == "X"
                 terms[5] = LIBXC_FUNCTIONALS_BY_NAME[substring]
             elseif substring_parts[2] in ("C", "XC")
