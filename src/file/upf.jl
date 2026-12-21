@@ -543,12 +543,8 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
         "LDA" => Dict("X" => 1, "C" => 2),
         "GGA" => Dict("X" => 3, "C" => 4)
     )
-    # LibXC names missing from the QE tables, mapped to an equivalent one that is there.
-    # LDA_C_PZ_MOD only differs from LDA_C_PZ by two constants given to more digits.
-    aliases = Dict("LDA_C_PZ_MOD" => "LDA_C_PZ")
     qe_labels = ["nox", "noc", "nogx", "nogc"]
     for libxc_name in split(libxc_string)
-        libxc_name = get(aliases, libxc_name, libxc_name)
         family, x_or_c = split(libxc_name, '_')[1:2]
 
         family_lut = get(luts, family, nothing)
