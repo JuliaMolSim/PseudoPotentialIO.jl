@@ -556,7 +556,9 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
         labels_idx = labels_indices[family][x_or_c]
 
         lut_idx = findfirst(entry -> entry["libxc"] == libxc_name, lut)
-        qe_labels[labels_idx] = isnothing(lut_idx) ? nothing : lut[lut_idx]["name"]
+        isnothing(lut_idx) && error("No QE equivalent for $(libxc_name) " *
+                                    "(converting \"$(libxc_string)\" to QE complete name).")
+        qe_labels[labels_idx] = lut[lut_idx]["name"]
     end
     # LibXC GGA functionals include LDA exchange and correlation: Slater exchange, Perdew-Wang correlation.
     # Lee-Yang-Parr functionals are an exception, but they don't have QE old equivalents in the lookup tables,
@@ -568,6 +570,5 @@ function libxc_to_qe_old(libxc_string::AbstractString, sep::Char=' ')::String
     if qe_labels[4] != "nogc"
         qe_labels[2] = "pw"
     end
-    any(isnothing.(qe_labels)) && error("Could not convert $(libxc_string) to QE complete name.")
     return join(qe_labels, sep)
 end

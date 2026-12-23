@@ -1,9 +1,12 @@
 PSP8_EXCHANGE_CORRELATION = [Dict("i" => 1,
                                   "description" => "LDA or LSD, Teter Pade parametrization (4/93, published in [Goedecker1996], which reproduces Perdew-Wang 92 [Perdew1992a] (which reproduces Ceperley-Alder [Ceperley1980]!).",
                                   "libxc" => "LDA_XC_TETER93"),
+                             # ABINIT's ixc=2 uses the original PZ constants, i.e. LDA_C_PZ, not LDA_C_PZ_MOD:
+                             # https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/shared/common/src/33_xc_lowlevel/m_xclda.F90#L90-L93
+                             # https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/shared/libpaw/src/m_pawpsp.F90#L4620-L4627
                              Dict("i" => 2,
                                   "description" => "LDA, Perdew-Zunger-Ceperley-Alder (no spin-polarization) [Perdew1981]",
-                                  "libxc" => "LDA_X LDA_C_PZ_MOD"),
+                                  "libxc" => "LDA_X LDA_C_PZ"),
                              Dict("i" => 3,
                                   "description" => "LDA, old Teter rational polynomial parametrization (4/91) fit to Ceperley-Alder data (no spin-polarization) [Ceperley1980]",
                                   "libxc" => ""),
